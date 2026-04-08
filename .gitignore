@@ -2,3 +2,4 @@
 /cpublic/
 *.bak
 .env
+AGENTS.md

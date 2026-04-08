@@ -23,7 +23,9 @@ ENV \
     SMB_MAX_PROTOCOL=SMB3 \
     SMB_NAME_RESOLVE_ORDER="host bcast wins" \
     SMB_ENCRYPT=if_required \
-    SMB2_MAX_CREDITS=8192
+    SMB2_MAX_CREDITS=8192 \
+    SMB_SHARE_NAME="Compartido" \
+    SMB_SHARE_COMMENT="Compartido"
 
 RUN \
     apk add --no-cache \
@@ -51,7 +53,7 @@ EXPOSE 135/tcp 137/udp 138/udp 139/tcp 445/tcp
 HEALTHCHECK --start-period=120s --interval=30s --timeout=5s --retries=3 \
     CMD sh -c \
     'nc -z 127.0.0.1 445 && \
-    smbclient -L //127.0.0.1 -U "${SAMBA_USER}"%"${SAMBA_PASS}" -m SMB2 -t 3 | grep -q "Compartido"'
+    smbclient -L //127.0.0.1 -U "${SAMBA_USER}"%"${SAMBA_PASS}" -m SMB2 -t 3 | grep -Fq "${SMB_SHARE_NAME}"'
 
 
 CMD ["/start.sh"]

@@ -84,5 +84,7 @@ Las siguientes variables de entorno se pueden definir en tu archivo .env para pe
 |SMB_MIN_PROTOCOL|Protocolo SMB mínimo permitido (ej. SMB2, SMB3).|SMB2|Asegura compatibilidad con clientes modernos.|
 |SMB_MAX_PROTOCOL|Protocolo SMB máximo permitido (ej. SMB3).|SMB3|Permite el uso de las últimas características SMB.|
 |SMB_ENCRYPT|Requisito de cifrado para conexiones SMB (if_required, mandatory, no).|if_required|mandatory exige cifrado, if_required lo usa si el cliente lo soporta.|
+|SMB_SHARE_NAME|Nombre del recurso compartido publicado por Samba.|Compartido|Caracteres permitidos: letras, números, espacio, punto, guion y guion bajo.|
+|SMB_SHARE_COMMENT|Comentario descriptivo del recurso compartido.|Compartido|Se muestra al listar recursos del servidor.|
 |SAMBA_USER|Nombre de usuario para autenticación en Samba.|testuser|¡IMPRESCINDIBLE CAMBIAR EN PRODUCCIÓN!|
 |SAMBA_PASS|Contraseña para el SAMBA_USER.|testpass|¡IMPRESCINDIBLE CAMBIAR EN PRODUCCIÓN!|
