@@ -19,13 +19,24 @@ ENV \
     SMB_WORKGROUP=WORKGROUP \
     SMB_SERVER_STRING="Servidor Samba %v" \
     SMB_NETBIOS_NAME=samba \
+    SMB_INTERFACES="lo eth0" \
+    SMB_BIND_INTERFACES_ONLY=yes \
     SMB_MIN_PROTOCOL=SMB2 \
     SMB_MAX_PROTOCOL=SMB3 \
     SMB_NAME_RESOLVE_ORDER="host bcast wins" \
     SMB_ENCRYPT=if_required \
     SMB2_MAX_CREDITS=8192 \
+    SMB_CONFIG_MODE=single \
+    SMB_USERS_FILE=/config/users.conf \
+    SMB_SHARES_FILE=/config/shares.conf \
     SMB_SHARE_NAME="Compartido" \
-    SMB_SHARE_COMMENT="Compartido"
+    SMB_SHARE_COMMENT="Compartido" \
+    SMB_SHARE_PATH=/cpublic \
+    SMB_SHARE_BROWSEABLE=yes \
+    SMB_SHARE_WRITABLE=yes \
+    SMB_SHARE_GUEST_OK=no \
+    SMB_SHARE_CREATE_MASK=0770 \
+    SMB_SHARE_DIRECTORY_MASK=0770
 
 RUN \
     apk add --no-cache \
@@ -43,6 +54,7 @@ RUN \
     && chmod 2770 /cpublic 
 
 
+COPY --chown=root:root --chmod=640 smb.conf /config/smb.conf.template
 COPY --chown=root:root --chmod=640 smb.conf /config/smb.conf
 COPY --chown=root:root --chmod=640 supervisord.conf /config/
 COPY --chmod=750 start.sh /start.sh
@@ -52,8 +64,7 @@ EXPOSE 135/tcp 137/udp 138/udp 139/tcp 445/tcp
 
 HEALTHCHECK --start-period=120s --interval=30s --timeout=5s --retries=3 \
     CMD sh -c \
-    'nc -z 127.0.0.1 445 && \
-    smbclient -L //127.0.0.1 -U "${SAMBA_USER}"%"${SAMBA_PASS}" -m SMB2 -t 3 | grep -Fq "${SMB_SHARE_NAME}"'
+    'nc -z 127.0.0.1 445'
 
 
 CMD ["/start.sh"]

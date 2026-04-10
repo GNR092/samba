@@ -5,12 +5,34 @@ services:
     environment:
       - SAMBA_USER=${SMB_USER}
       - SAMBA_PASS=${SMB_PASSWORD}
+      # Modo de configuracion: single o multi
+      - SMB_CONFIG_MODE=${SMB_CONFIG_MODE:-single}
+      - SMB_USERS_FILE=/config/users.conf
+      - SMB_SHARES_FILE=/config/shares.conf
+      # Variables para modo single
+      - SMB_SHARE_NAME=${SMB_SHARE_NAME:-Compartido}
+      - SMB_SHARE_COMMENT=${SMB_SHARE_COMMENT:-Compartido}
+      - SMB_SHARE_PATH=${SMB_SHARE_PATH:-/cpublic}
+      - SMB_SHARE_BROWSEABLE=${SMB_SHARE_BROWSEABLE:-yes}
+      - SMB_SHARE_WRITABLE=${SMB_SHARE_WRITABLE:-yes}
+      - SMB_SHARE_GUEST_OK=${SMB_SHARE_GUEST_OK:-no}
+      - SMB_SHARE_CREATE_MASK=${SMB_SHARE_CREATE_MASK:-0770}
+      - SMB_SHARE_DIRECTORY_MASK=${SMB_SHARE_DIRECTORY_MASK:-0770}
+      # Red
+      - SMB_INTERFACES=${SMB_INTERFACES:-lo eth0}
+      - SMB_BIND_INTERFACES_ONLY=${SMB_BIND_INTERFACES_ONLY:-yes}
     ports:
       - "137-138:137-138/udp"  # NetBIOS (nmbd)
       - "139:139/tcp"          # Samba (smbd)
       - "445:445/tcp"          # Samba (smbd)
     volumes:
-      - ${SMB_DIRECTORY}:/cpublic
+      # Carpetas de datos en host (single y/o multi)
+      - ${SMB_DIRECTORY:-./cpublic}:/cpublic
+      - ${SMB_FINANZAS_DIRECTORY:-./finanzas}:/cfinanzas
+      - ${SMB_REPORTES_DIRECTORY:-./reportes}:/creportes
+      # Definiciones para modo multi
+      - ${SMB_USERS_FILE_HOST:-./users.conf}:/config/users.conf:ro
+      - ${SMB_SHARES_FILE_HOST:-./shares.conf}:/config/shares.conf:ro
     env_file:
       - .env
     restart: unless-stopped
